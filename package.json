@@ -1,0 +1,64 @@
+{
+  "name": "opencv-typescript",
+  "version": "0.1.0",
+  "description": "Process images, detect edges, find contours and match templates in TypeScript for Node.js and browsers.",
+  "keywords": [
+    "opencv",
+    "typescript",
+    "computer-vision",
+    "image-processing",
+    "contours",
+    "canny"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "opencv-ts": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "FEATURES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "test:parity": "npm run build && node reference/compare.mjs",
+    "test:package": "node scripts/package.mjs",
+    "demo": "npm run build && node examples/detect.mjs",
+    "format": "prettier --write src test scripts examples/*.mjs reference/*.mjs package.json tsconfig*.json README.md FEATURES.md",
+    "prepack": "npm run build",
+    "test:browser": "npm run build && node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "@jimp/jpeg-js": ">=2.1",
+    "fast-png": ">=7",
+    "fflate": ">=0.8"
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "esbuild": ">=0.24",
+    "prettier": ">=3",
+    "typescript": ">=5.7"
+  }
+}
