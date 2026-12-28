@@ -31,11 +31,53 @@ export function getStructuringElement(shape: number, ksize: Size | number) {
   return dst
 }
 
+function morphRect(src: Mat, width: number, height: number, iterations: number, isMax: boolean) {
+  const dst = src.clone()
+  if (!iterations || (width === 1 && height === 1)) return dst
+  const n = src.channels(),
+    stride = src.cols * n,
+    length = Math.max(src.rows, src.cols),
+    positions = new Int32Array(length),
+    values = new Float64Array(length)
+
+  // Repeated rectangles add their reaches on each side of the anchor, including even sizes.
+  function line(start: number, step: number, size: number, window: number) {
+    const before = (window >> 1) * iterations,
+      after = (window - 1 - (window >> 1)) * iterations
+    let head = 0,
+      tail = 0,
+      next = 0
+    for (let i = 0; i < size; i++) {
+      while (head < tail && positions[head] < i - before) head++
+      for (; next < size && next <= i + after; next++) {
+        const v = dst.data[start + next * step]
+        // Keep the best candidate at the front. Object.is preserves NaN and signed zero.
+        while (head < tail) {
+          const last = values[tail - 1]
+          if (!Object.is(isMax ? Math.max(last, v) : Math.min(last, v), v)) break
+          tail--
+        }
+        positions[tail] = next
+        values[tail++] = v
+      }
+      dst.data[start + i * step] = values[head]
+    }
+  }
+  if (width > 1)
+    for (let y = 0; y < src.rows; y++) for (let c = 0; c < n; c++) line(y * stride + c, n, src.cols, width)
+  if (height > 1) for (let i = 0; i < stride; i++) line(i, stride, src.rows, height)
+  return dst
+}
+
 function morph(src: Mat, kernel: Mat | number, iterations: number, isMax: boolean) {
   requireImage(src)
   integer(iterations, "iterations")
-  if (typeof kernel === "number") kernel = getStructuringElement(MORPH_RECT, kernel)
+  if (typeof kernel === "number") {
+    kernelSize(kernel)
+    return morphRect(src, kernel, kernel, iterations, isMax)
+  }
   requireImage(kernel, 1, CV_8U)
+  if (kernel.data.every((v) => v !== 0)) return morphRect(src, kernel.cols, kernel.rows, iterations, isMax)
   const dx: number[] = [],
     dy: number[] = []
   for (let i = 0; i < kernel.total(); i++)

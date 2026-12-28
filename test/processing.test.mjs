@@ -94,6 +94,35 @@ test("morphology handles sparse kernels, neutral borders and repeated passes", (
   assert.equal(cv.countNonZero(cv.morphologyEx(hole, cv.MORPH_CLOSE)), 49)
   assert.equal(cv.countNonZero(cv.morphologyEx(hole, cv.MORPH_BLACKHAT)), 1)
 })
+test("rectangular morphology agrees with the same footprint in a sparse mask", () => {
+  const pixels = Array.from({ length: 60 }, (_, i) => ((i * 47) % 113) - 34)
+  for (const type of [cv.CV_8UC3, cv.CV_16SC3, cv.CV_64FC3]) {
+    const src = mat(4, 5, pixels, type)
+    if (type === cv.CV_64FC3) src.data.set([NaN, 0, -0, 1, -0, 0, Infinity, -Infinity])
+    const original = flat(src)
+    for (const [width, height] of [
+      [1, 1],
+      [1, 4],
+      [2, 1],
+      [3, 3],
+      [4, 2],
+      [9, 6],
+    ]) {
+      const rect = new cv.Mat(height, width, cv.CV_8U, 17)
+      // A zero frame keeps the anchor and active pixels at the same offsets.
+      const mask = cv.copyMakeBorder(rect, 1, 1, 1, 1, cv.BORDER_CONSTANT)
+      for (const operation of [cv.dilate, cv.erode])
+        for (const iterations of [0, 1, 3]) {
+          const expected = flat(operation(src, mask, iterations))
+          const result = operation(src, rect, iterations)
+          assert.deepEqual(flat(result), expected)
+          assert.notEqual(result.data, src.data)
+          if (width === height) assert.deepEqual(flat(operation(src, width, iterations)), expected)
+        }
+    }
+    assert.deepEqual(flat(src), original)
+  }
+})
 test("Canny suppresses tied responses and orders the two thresholds", () => {
   const img = new cv.Mat(12, 9)
   cv.rectangle(img, { x: 4, y: 0 }, { x: 8, y: 11 }, 255, cv.FILLED)
