@@ -23,6 +23,49 @@ test("resize uses pixel centers and fractional area overlap", () => {
   assert.ok(Math.abs(avg.at(0, 1) - 25 / 6) < 1e-6)
   assert.throws(() => cv.resize(row, new cv.Size()), RangeError)
 })
+test("area resize uses both axes when one grows and the other shrinks", () => {
+  const src = cv.matFromArray(2, 3, cv.CV_8U, [0, 127, 255, 2, 128, 255])
+  assert.deepEqual(flat(cv.resize(src, new cv.Size(1, 4), cv.INTER_AREA)), [85, 85, 86, 86])
+  assert.deepEqual(flat(cv.resize(src, new cv.Size(2, 3), cv.INTER_AREA)), [42, 212, 43, 212, 44, 213])
+  assert.deepEqual(flat(cv.resize(src, new cv.Size(5, 1), cv.INTER_AREA)), [1, 43, 128, 212, 255])
+})
+test("area reduction rounds integer half values in the 2 × 2 kernel", () => {
+  const size = new cv.Size(1, 1)
+  for (const depth of [cv.CV_8U, cv.CV_16U, cv.CV_16S, cv.CV_32F, cv.CV_64F]) {
+    const image = cv.matFromArray(2, 2, depth, [0, 0, 2, 0])
+    const result = cv.resize(image, size, cv.INTER_AREA)
+    assert.equal(result.at(0, 0), depth < cv.CV_32F ? 1 : 0.5)
+  }
+  const pair = cv.matFromArray(2, 2, cv.CV_8UC2, [0, 0, 0, 0, 2, 6, 0, 0])
+  assert.deepEqual(flat(cv.resize(pair, size, cv.INTER_AREA)), [0, 2])
+})
+test("cubic warps preserve constant colors at reflected edges", () => {
+  const image = new cv.Mat(6, 8, cv.CV_8UC3, [45, 112, 245])
+  const m = cv.getRotationMatrix2D({ x: 4, y: 3 }, 17, 1.25)
+  const result = cv.warpAffine(image, m, image.size(), cv.INTER_CUBIC, cv.BORDER_REFLECT_101)
+  assert.deepEqual(flat(result), flat(image))
+})
+test("half-pixel affine shifts preserve the nearest sample and border", () => {
+  const row = cv.matFromArray(1, 3, cv.CV_8U, [3, 128, 255])
+  const transform = cv.matFromArray(2, 3, cv.CV_64F, [1, 0, 0.5, 0, 1, 0])
+  const size = new cv.Size(4, 1)
+  assert.deepEqual(flat(cv.warpAffine(row, transform, size, cv.INTER_NEAREST)), [3, 128, 255, 0])
+  assert.deepEqual(flat(cv.warpAffine(row, transform, size, cv.WARP_INVERSE_MAP)), [128, 255, 0, 0])
+})
+test("affine translation keeps its direction across pixel types", () => {
+  const shift = cv.matFromArray(2, 3, cv.CV_64F, [1, 0, 1, 0, 1, 0])
+  for (const type of [cv.CV_8U, cv.CV_64F, cv.CV_64FC3, cv.CV_16UC(4)]) {
+    const row = new cv.Mat(1, 3, type)
+    const n = row.channels()
+    const values = Array.from({ length: 3 * n }, (_, i) => i + 1)
+    row.data.set(values)
+    const blank = Array(n).fill(0)
+    const forward = cv.warpAffine(row, shift, row.size(), cv.INTER_NEAREST)
+    const inverse = cv.warpAffine(row, shift, row.size(), cv.INTER_NEAREST | cv.WARP_INVERSE_MAP)
+    assert.deepEqual(flat(forward), [...blank, ...values.slice(0, 2 * n)])
+    assert.deepEqual(flat(inverse), [...values.slice(n), ...blank])
+  }
+})
 test("affine mapping, inverse map, rotations and border fill", () => {
   const points = [
     { x: 0, y: 0 },

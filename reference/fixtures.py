@@ -17,13 +17,19 @@ def sample(h, w):
     otsu, mask = cv.threshold(src, 0, 255, cv.THRESH_OTSU)
     cross = cv.getStructuringElement(cv.MORPH_CROSS, (3, 3))
     affine = np.array([[1, 0, 2.5], [0, 1, -1.25]], dtype=np.float64)
+    shear = np.array([[1.45, 0.35, -0.38], [-0.4, 0.89, 2.675]], dtype=np.float64)
+    gray16 = src.astype(np.uint16) * 257
     proj = np.array([[1, 0.2, 1], [0.3, 1, 2], [0.002, 0.01, 1]], dtype=np.float64)
     values = {
         "rotate": cv.rotate(bgr, cv.ROTATE_90_CLOCKWISE),
         "resizeNearest": cv.resize(src, (17, 13), interpolation=cv.INTER_NEAREST),
         "resizeLinear": cv.resize(src, (17, 13), interpolation=cv.INTER_LINEAR),
         "resizeCubic": cv.resize(src, (17, 13), interpolation=cv.INTER_CUBIC),
+        "areaColor": cv.resize(bgr, (17, 13), interpolation=cv.INTER_AREA),
+        "area16": cv.resize(gray16, (17, 13), interpolation=cv.INTER_AREA),
         "warp": cv.warpAffine(src, affine, (w, h)),
+        "warp16": cv.warpAffine(gray16, shear, (w, h), flags=cv.INTER_LINEAR),
+        "warpCubic16": cv.warpAffine(gray16, shear, (w, h), flags=cv.INTER_CUBIC, borderMode=cv.BORDER_REFLECT_101),
         "perspective": cv.warpPerspective(src, proj, (w, h)),
         "eigen": cv.cornerMinEigenVal(src, 3),
         "harris": cv.cornerHarris(src, 3, 3, 0.04),
@@ -36,7 +42,7 @@ def sample(h, w):
         "blur": cv.blur(bgr, (5, 3)),
         "gaussian": cv.GaussianBlur(src, (5, 5), 0),
         "gaussianSigma": cv.GaussianBlur(src, (7, 5), 1.23, sigmaY=1.8),
-        "gaussian16": cv.GaussianBlur(src.astype(np.uint16)*257, (11, 11), 2.3),
+        "gaussian16": cv.GaussianBlur(gray16, (11, 11), 2.3),
         "median": cv.medianBlur(bgr, 5),
         "sobel": cv.Sobel(src, cv.CV_16S, 1, 0, ksize=5),
         "scharr": cv.Scharr(src, cv.CV_32F, 0, 1),
@@ -76,8 +82,26 @@ def contours():
     return masks
 
 
+def geometry():
+    src = (np.arange(11 * 13) * 61 % 251).astype(np.uint8).reshape(11, 13)
+    areas = []
+    for width in (4, 7, 10, 13, 16, 17, 27):
+        for height in (4, 7, 11, 15, 23):
+            dst = cv.resize(src, (width, height), interpolation=cv.INTER_AREA)
+            areas.append(dict(width=width, height=height, expected=pixels(dst)))
+    warps = []
+    for method in (cv.INTER_NEAREST, cv.INTER_LINEAR, cv.INTER_CUBIC):
+        for shift in (0, 0.5, -0.5, 1.5, -1.5, 0.37, 1.015625):
+            for scale in (1, 1.1, 1.3):
+                m = np.array([[scale, 0, shift], [0, scale, -shift]], dtype=np.float64)
+                dst = cv.warpAffine(src, m, (13, 11), flags=method)
+                warps.append(dict(matrix=pixels(m), method=method, expected=pixels(dst)))
+    return dict(rows=11, cols=13, data=pixels(src), areas=areas, warps=warps)
+
+
 print(json.dumps(dict(
     contours=contours(),
+    geometry=geometry(),
     version=cv.__version__,
     samples=[sample(h, w) for h, w in [(1, 1), (2, 3), (19, 1), (9, 11), (41, 37), (52, 79)]],
 )))

@@ -39,6 +39,10 @@ Version 0.1 focuses on still-image processing and classical computer vision. Thi
 
 ## Reference checks
 
-The optional suite generates the same input for each implementation. It compares 35 outputs on six images from a single pixel to 79 × 52, plus four contour retrieval modes on 100 seeded binary masks. Contour coordinates, ordering, hierarchy and most pixel arrays use exact comparisons. Linear and cubic resize allow one intensity level. Corner responses allow an absolute error of `1e-6` and normalized template scores allow `5e-6`. The Python fixture uses one OpenCV thread for repeatability.
+The optional suite generates the same input for each implementation. It compares 39 outputs on six images from a single pixel to 79 × 52, plus four contour retrieval modes on 100 seeded binary masks. A separate grid checks 35 area resizes and 63 affine transforms, including mixed-axis scaling and half-pixel shifts.
+
+Contour coordinates, ordering, hierarchy and most pixel arrays use exact comparisons. Linear and cubic resize allow one intensity level. Corner responses allow an absolute error of `1e-6` and normalized template scores allow `5e-6`. The Python fixture uses one OpenCV thread for repeatability.
+
+For nearest-neighbor `warpAffine`, a translation of +1 along x moves the image one pixel to the right. Add `WARP_INVERSE_MAP` to shift it left. This follows OpenCV 4.12.0 across pixel types, including `CV_64F` and `CV_16UC4` with constant or replicated borders. The OpenCV 4.13.0 Python build can reverse the shift for those combinations.
 
 The local tests also cover typed consumers, invalid input, PNG and JPEG round trips, the CLI and the inspection example. Browser and package checks run separately with the commands in the [README](README.md).
