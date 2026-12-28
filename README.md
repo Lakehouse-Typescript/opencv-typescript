@@ -2,9 +2,11 @@
 
 Detect edges, measure contours and locate objects in Node.js or a browser. This independent OpenCV-style library uses typed arrays for pixels and supports PNG, JPEG and browser canvas data.
 
-Node.js 20+ · [Features](FEATURES.md) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
-## Try it locally
+<a id="try-it-locally"></a>
+
+## Quick start
 
 From the project directory, build the package and run a visual inspection.
 
