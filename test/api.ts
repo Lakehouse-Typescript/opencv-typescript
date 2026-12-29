@@ -15,6 +15,8 @@ export async function detect(input: string, output: string): Promise<Rect[]> {
 }
 const image = new Mat(1, 1, cv.CV_8UC3, [14, 22, 44])
 export const data: MatData = image.data
+export const blue: Mat = cv.extractChannel(image, 0)
+export const alpha: Mat = cv.extractChannel(cv.toImageData(image), 3)
 export const png: Uint8Array = cv.imencode(".png", image)
 // @ts-expect-error Both dimensions are required.
 cv.resize(image, { width: 3 })

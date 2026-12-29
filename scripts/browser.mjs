@@ -29,7 +29,11 @@ try {
       const ctx=canvas.getContext("2d")
       ctx.fillStyle="#ef3c24"
       ctx.fillRect(8,5,20,10)
-      const input=cv.fromImageData(ctx.getImageData(0,0,40,30))
+      const pixelsIn=ctx.getImageData(0,0,40,30)
+      const input=cv.fromImageData(pixelsIn)
+      const alpha=cv.extractChannel(pixelsIn,3)
+      if(cv.countNonZero(alpha)!==200 || cv.norm(alpha,cv.extractChannel(input,3),cv.NORM_INF)!==0)
+        throw Error("Canvas alpha")
       if(input.pixel(5,8).join()!=="36,60,239,255") throw Error("BGR conversion")
       const restored=cv.imdecode(cv.imencode(".png",input),cv.IMREAD_UNCHANGED)
       if(cv.norm(restored,input,cv.NORM_INF)!==0) throw Error("PNG round trip")

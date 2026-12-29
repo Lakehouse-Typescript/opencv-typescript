@@ -1,6 +1,6 @@
-# OpenCV TypeScript — Image processing and computer vision
+# OpenCV TypeScript
 
-Detect edges, measure contours and locate objects in Node.js or a browser. This independent OpenCV-style library uses typed arrays for pixels and supports PNG, JPEG and browser canvas data.
+Spot objects in an image by tracing edges and measuring contours. This independent OpenCV-style library uses typed arrays for pixels and works with PNG, JPEG and canvas data in Node.js or a browser.
 
 Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
@@ -8,7 +8,7 @@ Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lake
 
 ## Quick start
 
-From the project directory, build the package and run a visual inspection.
+Which of the six parts is solid? From the repository root, build the package and generate the inspection image and edge map.
 
 ```sh
 npm ci
@@ -17,7 +17,9 @@ node dist/cli.js info detections.png
 node dist/cli.js edges detections.png edges.png 50 150
 ```
 
-The [demo](examples/detect.mjs) generates six parts, separates them from the background with Otsu thresholding, then checks each outer contour for a child. Green boxes mark five drilled parts. The red box identifies the solid blank.
+In `detections.png`, green boxes mark the five drilled parts. The red box marks the solid blank. Open `edges.png` to compare their outlines.
+
+The [demo](examples/detect.mjs) uses Otsu thresholding to separate each part from the background. A second contour inside the outline marks a hole.
 
 ![Six parts with five green boxes around drilled parts and one red box around a solid blank](examples/detections.png)
 
@@ -25,7 +27,7 @@ Run `npm pack` to create a local archive. Install it in another project with `np
 
 ## Measure a row of pixels
 
-Save this as `average.mjs` in the built checkout and run `node average.mjs`. A five-pixel box filter averages the samples to produce `2.4` at the center.
+Save this as `average.mjs` in the same directory and run `node average.mjs`. At the center, the five-pixel box filter averages four zeros and a `12`, giving `2.4`.
 
 ```ts
 import cv from "opencv-typescript"

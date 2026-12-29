@@ -23,52 +23,67 @@ interface Region extends Rect {
 function flood(
   src: Mat,
   labels: Int32Array,
-  queue: Int32Array,
+  spans: number[],
   start: number,
   label: number,
   connectivity: number,
 ): Region {
-  const fg = !!src.data[start],
-    w = src.cols,
-    h = src.rows
-  let head = 0,
-    tail = 1,
-    left = w,
+  const { data, cols: w, rows: h } = src,
+    fg = !!data[start],
+    diagonal = connectivity === 8 ? 1 : 0
+  let left = w,
     top = h,
     right = -1,
     bottom = -1,
     xsum = 0,
-    ysum = 0
-  labels[start] = label
-  queue[0] = start
-  while (head < tail) {
-    const i = queue[head++],
+    ysum = 0,
+    area = 0
+
+  // Label each horizontal span once. Neighboring rows can touch anywhere
+  // along its length, plus one pixel at either end for 8-connectivity.
+  function addSpan(i: number) {
+    const row = i - (i % w)
+    let end = i + 1
+    labels[i] = label
+    while (i > row && !!data[i - 1] === fg) labels[--i] = label
+    while (end < row + w && !!data[end] === fg) labels[end++] = label
+    spans.push(i, end)
+    return end
+  }
+  addSpan(start)
+  while (spans.length) {
+    const end = spans.pop()!,
+      i = spans.pop()!,
       x = i % w,
-      y = Math.floor(i / w)
+      y = Math.floor(i / w),
+      length = end - i,
+      last = x + length - 1
     left = Math.min(left, x)
     top = Math.min(top, y)
-    right = Math.max(right, x)
+    right = Math.max(right, last)
     bottom = Math.max(bottom, y)
-    xsum += x
-    ysum += y
-    for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++)
-      for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
-        if (connectivity === 4 && xx !== x && yy !== y) continue
-        const j = yy * w + xx
-        if (!labels[j] && !!src.data[j] === fg) {
-          labels[j] = label
-          queue[tail++] = j
-        }
+    xsum += ((x + last) * length) / 2
+    ysum += y * length
+    area += length
+
+    for (let yy = y - 1; yy <= y + 1; yy += 2) {
+      if (yy < 0 || yy >= h) continue
+      const stop = yy * w + Math.min(w, last + diagonal + 1)
+      let j = yy * w + Math.max(0, x - diagonal)
+      while (j < stop) {
+        if (!labels[j] && !!data[j] === fg) j = addSpan(j)
+        else j++
       }
+    }
   }
-  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1, area: tail, xsum, ysum }
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1, area, xsum, ysum }
 }
 
 function labelComponents(src: Mat, connectivity: 4 | 8, regions?: Region[]) {
   requireImage(src, 1, CV_8U)
   check(connectivity === 4 || connectivity === 8, "Expected connectivity 4 or 8")
   const labels = new Mat(src.rows, src.cols, CV_32S),
-    queue = new Int32Array(src.total())
+    spans: number[] = []
   const bg: Region = { x: src.cols, y: src.rows, width: 0, height: 0, area: 0, xsum: 0, ysum: 0 }
   regions?.push(bg)
   let count = 1
@@ -77,7 +92,7 @@ function labelComponents(src: Mat, connectivity: 4 | 8, regions?: Region[]) {
   for (let i = 0; i < src.total(); i++) {
     if (src.data[i]) {
       if (!labels.data[i]) {
-        const region = flood(src, labels.data as Int32Array, queue, i, count++, connectivity)
+        const region = flood(src, labels.data as Int32Array, spans, i, count++, connectivity)
         regions?.push(region)
       }
     } else if (regions) {
@@ -172,9 +187,10 @@ export function findContours(
   )
   check(method === CHAIN_APPROX_SIMPLE || method === CHAIN_APPROX_NONE, "Unsupported chain approximation")
   const labels = new Int32Array(src.total()),
-    queue = new Int32Array(src.total())
+    spans: number[] = []
   const roots: number[] = [],
-    boundaries: Boundary[] = []
+    boundaries: Boundary[] = [],
+    exterior: Boundary = { points: [], children: [] }
   for (let i = 0; i < src.total(); i++) {
     if (labels[i]) continue
     const hole = !src.data[i],
@@ -183,13 +199,14 @@ export function findContours(
       id = boundaries.length
     // Complementary connectivity keeps diagonally touching foreground pixels
     // together while preserving a hole between them.
-    const r = flood(src, labels, queue, i, id + 1, hole ? 4 : 8)
+    const r = flood(src, labels, spans, i, id + 1, hole ? 4 : 8)
     if (hole && (r.x === 0 || r.y === 0 || r.x + r.width === src.cols || r.y + r.height === src.rows)) {
-      for (let j = 0; j < r.area; j++) labels[queue[j]] = -1
+      // Keep the label as an index, so exterior pixels need no second pass.
+      boundaries.push(exterior)
       continue
     }
     let parent = x ? labels[i - 1] - 1 : -1
-    if (mode === RETR_LIST || (mode === RETR_CCOMP && !hole)) parent = -1
+    if (boundaries[parent] === exterior || mode === RETR_LIST || (mode === RETR_CCOMP && !hole)) parent = -1
     const visible = mode !== RETR_EXTERNAL || parent < 0
     const points = visible
       ? trace(src, x - Number(hole), y, hole, method === CHAIN_APPROX_SIMPLE, offset)

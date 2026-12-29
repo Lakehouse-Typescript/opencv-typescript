@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module"
 import { imread, imwrite } from "./node.js"
 import { cvtColor, COLOR_BGR2GRAY } from "./color.js"
 import { IMREAD_UNCHANGED } from "./codecs.js"
@@ -10,13 +11,19 @@ import { boundingRect, contourArea } from "./shape.js"
 import { rectangle } from "./drawing.js"
 import { integer } from "./mat.js"
 
-const usage = `Usage
+const usage = `Usage:
   opencv-ts info INPUT
   opencv-ts gray INPUT OUTPUT
   opencv-ts edges INPUT OUTPUT [LOW HIGH]
   opencv-ts threshold INPUT OUTPUT [VALUE]
   opencv-ts resize INPUT OUTPUT WIDTH HEIGHT
   opencv-ts detect INPUT OUTPUT [MIN_AREA]
+
+  -h, --help  Show this help
+  --version   Print the package version
+
+Example:
+  opencv-ts edges photo.jpg edges.png 50 150
 
 Read and write PNG or JPEG files. Edges default to 50 and 150.
 Threshold defaults to Otsu. Detect finds bright external contours
@@ -28,6 +35,8 @@ async function main(args: string[]) {
     console.log(usage)
     return
   }
+  if (op === "--version" && args.length === 1)
+    return console.log(createRequire(import.meta.url)("../package.json").version)
   const counts: Record<string, number[]> = {
     info: [2],
     gray: [3],
@@ -36,7 +45,8 @@ async function main(args: string[]) {
     resize: [5],
     detect: [3, 4],
   }
-  if (!Object.hasOwn(counts, op) || !counts[op].includes(args.length)) throw new Error(usage)
+  if (!Object.hasOwn(counts, op)) throw new Error(`Unknown command '${op}'. Run opencv-ts --help for usage.`)
+  if (!counts[op].includes(args.length)) throw new Error(usage)
   if (op === "info") {
     const img = await imread(input, IMREAD_UNCHANGED)
     console.log(

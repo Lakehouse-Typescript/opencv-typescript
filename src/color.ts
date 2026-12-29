@@ -1,4 +1,15 @@
-import { Mat, CV_MAKETYPE, CV_8U, CV_8UC4, CV_16U, CV_32F, check, requireImage, round } from "./mat.js"
+import {
+  Mat,
+  CV_MAKETYPE,
+  CV_8U,
+  CV_8UC4,
+  CV_16U,
+  CV_32F,
+  check,
+  integer,
+  requireImage,
+  round,
+} from "./mat.js"
 
 export const COLOR_BGR2BGRA = 0,
   COLOR_RGB2RGBA = 0,
@@ -97,6 +108,30 @@ export interface ImageDataLike {
   readonly width: number
   readonly height: number
   readonly data: Uint8ClampedArray | Uint8Array
+}
+/** Copy one zero-based plane in the source's channel order. ImageData uses RGBA. */
+export function extractChannel(src: Mat | ImageDataLike, channel: number): Mat {
+  const data = src.data,
+    rgba = "width" in src,
+    channels = rgba ? 4 : src.channels()
+  integer(channel, "channel", 0, channels - 1)
+  let out: Mat
+  if (rgba) {
+    const tag = Object.prototype.toString.call(data)
+    check(
+      ArrayBuffer.isView(data) && (tag === "[object Uint8Array]" || tag === "[object Uint8ClampedArray]"),
+      "Expected unsigned RGBA bytes",
+    )
+    check(data.length === src.width * src.height * 4, "Expected four RGBA bytes per pixel")
+    out = new Mat(src.height, src.width, CV_8U)
+    requireImage(out)
+  } else {
+    requireImage(src)
+    if (channels === 1) return src.clone()
+    out = new Mat(src.rows, src.cols, src.depth())
+  }
+  for (let i = channel, j = 0; j < out.data.length; i += channels, j++) out.data[j] = data[i]
+  return out
 }
 /** Convert canvas RGBA pixels to a BGRA matrix. */
 export function fromImageData({ width, height, data }: ImageDataLike) {

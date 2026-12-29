@@ -83,6 +83,27 @@ export function previewPng(ctx: CanvasRenderingContext2D, bytes: Uint8Array) {
 }
 ```
 
+### Measure a rendered silhouette
+
+`extractChannel` copies one plane directly from packed RGBA bytes or a matrix.
+Channel numbers follow the source order. Channel 0 selects red in an RGBA
+snapshot and blue in a BGRA matrix. Both store alpha at index 3. A matrix
+keeps its sample depth, including 16-bit PNG samples.
+
+```ts
+import { countNonZero, extractChannel, findContours, type ImageDataLike } from "opencv-typescript"
+
+export function silhouette(image: ImageDataLike) {
+  const alpha = extractChannel(image, 3)
+  return { alpha, pixels: countNonZero(alpha), ...findContours(alpha) }
+}
+```
+
+Pass a transparent render from `blender-typescript` or a canvas snapshot directly.
+The count includes every pixel with positive alpha, including partially covered
+edges. The contours follow pixel centers. For a footprint along pixel edges,
+pass the same `alpha` matrix to `polygonizeMask` from `gis-typescript`.
+
 ## Command line
 
 The installed `opencv-ts` command reads PNG and JPEG files. Use `--help` for arguments. The following examples start with the included demo image.

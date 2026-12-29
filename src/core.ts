@@ -82,7 +82,8 @@ export function inRange(src: Mat, lower: Scalar, upper: Scalar) {
 export function countNonZero(src: Mat) {
   requireImage(src, 1)
   let count = 0
-  for (const v of src.data) if (v !== 0) count++
+  const data = src.data
+  for (let i = 0; i < data.length; i++) if (data[i] !== 0) count++
   return count
 }
 export function findNonZero(src: Mat): Point[] {
