@@ -2,7 +2,7 @@
 
 Spot objects in an image by tracing edges and measuring contours. This independent OpenCV-style library uses typed arrays for pixels and works with PNG, JPEG and canvas data in Node.js or a browser.
 
-Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it-locally"></a>
 
@@ -40,3 +40,9 @@ console.log(averages.at(0, 2).toFixed(1)) // 2.4
 [Object detection](GUIDE.md#find-objects-in-a-photo) · [Pixel buffers](GUIDE.md#work-with-pixels) · [Browser canvas](GUIDE.md#process-a-browser-canvas) · [CLI](GUIDE.md#command-line)
 
 For [local checks](GUIDE.md#development), run `npm run test:browser` and `npm run test:package` from the checkout.
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `opencv-ts`.
+
+After the demo, run `node dist/cli.js info edges.png`. Compare the dimensions with `detections.png`. The [pixel exchange example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#exchange-rgba-frames) checks that another tool reads the same RGBA values.
