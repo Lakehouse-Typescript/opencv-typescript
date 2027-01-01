@@ -1,6 +1,6 @@
 import { Mat, check, requireImage, type Point, type Rect } from "./mat.js"
 
-type Curve = readonly Point[]
+export type Curve = readonly Point[]
 const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
 const distance2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 

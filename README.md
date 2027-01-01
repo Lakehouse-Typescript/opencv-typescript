@@ -2,7 +2,7 @@
 
 Spot objects in an image by tracing edges and measuring contours. This independent OpenCV-style library uses typed arrays for pixels and works with PNG, JPEG and canvas data in Node.js or a browser.
 
-Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/opencv-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it-locally"></a>
 
@@ -23,7 +23,7 @@ The [demo](examples/detect.mjs) uses Otsu thresholding to separate each part fro
 
 ![Six parts with five green boxes around drilled parts and one red box around a solid blank](examples/detections.png)
 
-Run `npm pack` to create a local archive. Install it in another project with `npm install /path/to/opencv-typescript-0.1.0.tgz`.
+[Install from source](#install-from-source) to use this checkout in another project.
 
 ## Measure a row of pixels
 
@@ -46,3 +46,15 @@ For [local checks](GUIDE.md#development), run `npm run test:browser` and `npm ru
 After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `opencv-ts`.
 
 After the demo, run `node dist/cli.js info edges.png`. Compare the dimensions with `detections.png`. The [pixel exchange example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#exchange-rgba-frames) checks that another tool reads the same RGBA values.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `opencv-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/opencv-ts" --version
+```

@@ -1,7 +1,7 @@
 import { Mat, cast, check, components, integer, requireImage, round, type Point, type Scalar } from "./mat.js"
 
 export const FILLED = -1
-type Path = readonly Point[]
+export type Path = readonly Point[]
 
 function point(p: Point) {
   check(

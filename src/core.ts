@@ -30,7 +30,7 @@ export function merge(planes: readonly Mat[]): Mat {
   return out
 }
 
-type Operand = Mat | Scalar
+export type Operand = Mat | Scalar
 function combine(a: Mat, b: Operand, fn: (x: number, y: number) => number, mask?: Mat) {
   if (mask) validateMask(a, mask)
   if (b instanceof Mat) sameSize(a, b)
