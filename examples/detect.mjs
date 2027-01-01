@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import cv from "opencv-typescript"
 import { imwrite } from "opencv-typescript/node"
 

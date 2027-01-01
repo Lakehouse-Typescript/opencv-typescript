@@ -20,7 +20,7 @@ const usage = `Usage:
   opencv-ts detect INPUT OUTPUT [MIN_AREA]
 
   -h, --help  Show this help
-  --version   Print the package version
+  --version   Print the installed version
 
 Example:
   opencv-ts edges photo.jpg edges.png 50 150

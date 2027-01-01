@@ -1,5 +1,9 @@
 # Feature guide
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Data model](#data-model) · [Processing](#processing) · [Detection and measurement](#detection-and-measurement) · [Reference checks](#reference-checks)
+
 Version 0.1 focuses on still-image processing and classical computer vision. This independent implementation uses OpenCV function names and numeric constants with TypeScript return values. The [OpenCV 4.x documentation](https://docs.opencv.org/4.x/d7/dbd/group__imgproc.html) and reference comparisons guide the behavior.
 
 ## Data model

@@ -1,6 +1,8 @@
 # OpenCV image processing in Node.js and browsers
 
-[Quick start](README.md) · [Find objects in a photo](#find-objects-in-a-photo) · [Work with pixels](#work-with-pixels) · [Process a browser canvas](#process-a-browser-canvas) · [Command line](#command-line)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Find objects in a photo](#find-objects-in-a-photo) · [Work with pixels](#work-with-pixels) · [Process a browser canvas](#process-a-browser-canvas) · [Command line](#command-line)
 
 ## Find objects in a photo
 
