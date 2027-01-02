@@ -1,4 +1,4 @@
-# OpenCV TypeScript
+# OpenCV TypeScript - Detect edges, trace contours and match image templates
 
 Spot objects in an image by tracing edges and measuring contours. This independent OpenCV-style library uses typed arrays for pixels and works with PNG, JPEG and canvas data in Node.js or a browser.
 
